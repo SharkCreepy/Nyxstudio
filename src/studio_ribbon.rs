@@ -122,10 +122,16 @@ fn constraint_menu_entry(ui: &mut egui::Ui, entry: Option<(&str, &str)>, act: &m
 fn top_icon(ui: &mut egui::Ui, icon: &str, color: Color32, enabled: bool) -> egui::Response {
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (r, resp) = ui.allocate_exact_size(Vec2::new(28.0, 24.0), sense);
-    if enabled && resp.hovered() {
+    if icon == "player-play-filled" && enabled {
+        let pulse = ui.ctx().animate_bool_with_time(egui::Id::new("nyx_play_gradient"), true, 0.28);
+        let left = if resp.hovered() { Color32::from_rgb(255, 255, 255) } else { Color32::from_rgb(185, 185, 190) };
+        let right = Color32::from_rgb((28.0 + 18.0 * pulse) as u8, (28.0 + 18.0 * pulse) as u8, (30.0 + 18.0 * pulse) as u8);
+        theme::rounded_gradient(ui.painter(), r.shrink(1.0), 7.0, left, right);
+        if resp.hovered() { ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand); }
+    } else if enabled && resp.hovered() {
         ui.painter().rect_filled(r, 3.0, theme::HOVER_BG);
     }
-    let col = if enabled { color } else { color.gamma_multiply(0.35) };
+    let col = if icon == "player-play-filled" && enabled { Color32::BLACK } else if enabled { color } else { color.gamma_multiply(0.35) };
     rustudio_engine::ti::paint(ui.painter(), r.shrink2(Vec2::new(6.0, 4.0)), icon, col);
     resp
 }

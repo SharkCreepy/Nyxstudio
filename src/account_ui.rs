@@ -223,8 +223,25 @@ impl Editor {
         if a.adding || (!signed && !checking && accounts.is_empty()) {
             // Add account: one field, one button.
             pad(ui, 14.0, 12.0, |ui| {
-                ui.label(RichText::new("Add account").size(13.0).strong().color(theme::TEXT));
-                ui.add_space(8.0);
+                ui.label(RichText::new("Easy sign-in").size(15.0).strong().color(theme::TEXT));
+                ui.add_space(4.0);
+                ui.label(RichText::new("Use a short device code — no password or cookie needed.").size(12.0).color(theme::TEXT_DIM));
+                ui.add_space(10.0);
+                if a.quick.is_none() {
+                    let start = ui.add_enabled(
+                        !a.busy(),
+                        egui::Button::new(RichText::new("Sign in with a device code").color(egui::Color32::BLACK).strong())
+                            .fill(theme::ACCENT)
+                            .min_size(egui::vec2(ui.available_width(), if touch { 40.0 } else { 34.0 }))
+                            .corner_radius(egui::CornerRadius::same(10)),
+                    );
+                    if start.clicked() {
+                        todo = Some(Do::BrowserSignIn);
+                    }
+                    ui.add_space(10.0);
+                    ui.label(RichText::new("Or use the manual cookie option below.").size(11.5).color(theme::TEXT_DIM));
+                    ui.add_space(6.0);
+                }
                 let field = ui.horizontal(|ui| {
                     let paste_w = if touch { 52.0 } else { 0.0 };
                     let te = ui.add(
@@ -294,7 +311,7 @@ impl Editor {
                                                 }
                                                 if ui
                                                     .add(
-                                                        egui::Button::new(RichText::new("Open Roblox ↗").size(12.0).color(egui::Color32::WHITE))
+                                                        egui::Button::new(RichText::new("Open Chrome / Roblox code page ↗").size(12.0).color(egui::Color32::WHITE))
                                                             .fill(theme::ACCENT)
                                                             .min_size(egui::vec2(118.0, 28.0)),
                                                     )
@@ -341,12 +358,12 @@ impl Editor {
                 } else if auth_mode == AuthHostMode::Full {
                     let browser = ui.add_enabled(
                         !a.busy(),
-                        egui::Button::new(RichText::new("Sign in with your browser").color(theme::TEXT))
+                        egui::Button::new(RichText::new("Restart device-code sign in").color(theme::TEXT))
                             .min_size(egui::vec2(ui.available_width(), 26.0)),
                     );
                     ui.add_space(4.0);
                     ui.label(
-                        RichText::new("Shows a code to confirm on roblox.com, in the browser you're signed in to")
+                        RichText::new("Roblox opens a code page in Chrome or your default browser.")
                             .size(11.5)
                             .color(theme::TEXT_DIM),
                     );
