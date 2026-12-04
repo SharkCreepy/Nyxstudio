@@ -2683,9 +2683,9 @@ mod live {
 
         // Use a real PNG from the repo (24x24 icon) so it's not a trivial 1x1.
         let png_bytes = std::fs::read(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons/rustudio-24.png"),
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons/nyxstudio-24.png"),
         )
-        .expect("read rustudio-24.png");
+        .expect("read nyxstudio-24.png");
         println!("PNG size: {} bytes", png_bytes.len());
 
         // 1. Cold Decal (includes CSRF acquisition + image_asset_id resolution)
@@ -2862,9 +2862,9 @@ mod live {
         println!("signed in as {} ({})", client.session.profile.display(), client.session.profile.id);
 
         let png_bytes = std::fs::read(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons/rustudio-24.png"),
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/icons/nyxstudio-24.png"),
         )
-        .expect("read rustudio-24.png");
+        .expect("read nyxstudio-24.png");
 
         let total = 100usize;
         let workers: usize = std::env::var("RUSTUDIO_UPLOAD_CONCURRENCY")
