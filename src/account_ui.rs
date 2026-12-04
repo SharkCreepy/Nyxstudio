@@ -295,23 +295,25 @@ impl Editor {
                                         ui.label(RichText::new(c).size(26.0).monospace().strong().color(theme::TEXT));
                                         ui.add_space(6.0);
                                         if web_or_touch {
-                                            ui.horizontal(|ui| {
+                                            ui.vertical(|ui| {
+                                                ui.set_width(ui.available_width());
                                                 if ui
                                                     .add(
                                                         egui::Button::new(RichText::new("Copy code").size(12.0).color(theme::TEXT))
                                                             .fill(theme::PANEL_ALT)
-                                                            .min_size(egui::vec2(96.0, 28.0)),
+                                                            .min_size(egui::vec2(ui.available_width(), 32.0)),
                                                     )
                                                     .clicked()
                                                 {
                                                     crate::android_bridge::clipboard_set(c);
                                                     ui.ctx().copy_text(c.clone());
                                                 }
+                                                ui.add_space(6.0);
                                                 if ui
                                                     .add(
                                                         egui::Button::new(RichText::new("Open Chrome / Roblox code page ↗").size(12.0).color(egui::Color32::WHITE))
                                                             .fill(theme::ACCENT)
-                                                            .min_size(egui::vec2(118.0, 28.0)),
+                                                            .min_size(egui::vec2(ui.available_width(), 36.0)),
                                                     )
                                                     .clicked()
                                                 {
