@@ -1562,10 +1562,10 @@ impl Editor {
                                     ui.set_min_height(play_h);
                                     ui.spacing_mut().item_spacing = Vec2::new(6.0, 0.0);
                                     let play_btn = egui::Button::new(
-                                        RichText::new("▶ Play").size(12.5 * pl.scale.clamp(0.85, 1.25)).color(Color32::WHITE).strong(),
+                                        RichText::new("▶ Play").size(12.5 * pl.scale.clamp(0.85, 1.25)).color(Color32::BLACK).strong(),
                                     )
-                                    .fill(theme::ACCENT)
-                                    .corner_radius(12.0);
+                                    .fill(Color32::WHITE)
+                                    .corner_radius(egui::CornerRadius::same(9));
                                     if ui.add_sized([play_w, play_h], play_btn).clicked() {
                                         pending_play = true;
                                     }
