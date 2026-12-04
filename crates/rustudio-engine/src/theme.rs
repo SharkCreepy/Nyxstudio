@@ -2,7 +2,7 @@
 //! actions, and measured gray steps for hierarchy. Semantic warning/error
 //! colors remain distinct so status remains accessible.
 
-use egui::{Color32, CornerRadius, Stroke};
+use egui::{Color32, CornerRadius, Painter, Pos2, Rect, Stroke};
 
 pub const BG: Color32 = Color32::from_rgb(11, 11, 12);
 pub const PANEL: Color32 = Color32::from_rgb(17, 17, 18);
@@ -36,6 +36,41 @@ pub const DEVICE_BEZEL_FEATURE: Color32 = Color32::from_rgb(30, 30, 30);
 pub const DEVICE_CHIP_BG: Color32 = Color32::from_rgb(44, 46, 52);
 pub const WARN: Color32 = Color32::from_rgb(240, 200, 90);
 pub const ERROR: Color32 = Color32::from_rgb(240, 96, 86);
+
+/// Paint a horizontal gradient inside a rounded rectangle. A small triangle
+/// fan keeps the corners genuinely rounded instead of drawing a square mesh;
+/// callers still own the response and hitbox separately.
+pub fn rounded_gradient(painter: &Painter, rect: Rect, radius: f32, left: Color32, right: Color32) {
+    let radius = radius.min(rect.width() * 0.5).min(rect.height() * 0.5).max(0.0);
+    let mut points = Vec::with_capacity(20);
+    let corners = [
+        (Pos2::new(rect.max.x - radius, rect.min.y + radius), -std::f32::consts::FRAC_PI_2),
+        (Pos2::new(rect.max.x - radius, rect.max.y - radius), 0.0),
+        (Pos2::new(rect.min.x + radius, rect.max.y - radius), std::f32::consts::FRAC_PI_2),
+        (Pos2::new(rect.min.x + radius, rect.min.y + radius), std::f32::consts::PI),
+    ];
+    for (center, start) in corners {
+        for step in 0..=4 {
+            let angle = start + std::f32::consts::FRAC_PI_2 * step as f32 / 4.0;
+            points.push(Pos2::new(center.x + radius * angle.cos(), center.y + radius * angle.sin()));
+        }
+    }
+    let mut mesh = egui::Mesh::default();
+    let mix = |x: u8, y: u8, t: f32| ((x as f32 + (y as f32 - x as f32) * t).round()).clamp(0.0, 255.0) as u8;
+    let color_at = |p: Pos2| {
+        let t = ((p.x - rect.min.x) / rect.width().max(1.0)).clamp(0.0, 1.0);
+        Color32::from_rgba_unmultiplied(mix(left.r(), right.r(), t), mix(left.g(), right.g(), t), mix(left.b(), right.b(), t), mix(left.a(), right.a(), t))
+    };
+    mesh.vertices.push(egui::epaint::Vertex { pos: rect.center(), uv: egui::epaint::WHITE_UV, color: color_at(rect.center()) });
+    for point in &points {
+        mesh.vertices.push(egui::epaint::Vertex { pos: *point, uv: egui::epaint::WHITE_UV, color: color_at(*point) });
+    }
+    for i in 0..points.len() {
+        let next = (i + 1) % points.len();
+        mesh.add_triangle(0, (i + 1) as u32, (next + 1) as u32);
+    }
+    painter.add(egui::Shape::mesh(mesh));
+}
 
 pub fn apply(ctx: &egui::Context) {
     // eframe can report the system theme after app creation. Select our

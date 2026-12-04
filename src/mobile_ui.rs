@@ -411,37 +411,9 @@ fn glass_frame(margin: Margin, rounding: u8, opacity: f32) -> Frame {
         .inner_margin(margin)
 }
 
-/// Paints a visible monochrome gradient without changing the widget's hitbox.
-/// The mesh is intentionally drawn after allocation so all Android touch routing
-/// remains owned by the original egui response.
-fn gradient_fill(ui: &egui::Ui, rect: Rect, left: Color32, right: Color32, top_glow: u8) {
-    let mut mesh = egui::Mesh::default();
-    let top_left = Color32::from_rgba_unmultiplied(left.r(), left.g(), left.b(), left.a());
-    let top_right = Color32::from_rgba_unmultiplied(right.r(), right.g(), right.b(), right.a());
-    let bottom_left = Color32::from_rgba_unmultiplied(
-        left.r().saturating_add(top_glow),
-        left.g().saturating_add(top_glow),
-        left.b().saturating_add(top_glow),
-        left.a(),
-    );
-    let bottom_right = Color32::from_rgba_unmultiplied(
-        right.r().saturating_add(top_glow),
-        right.g().saturating_add(top_glow),
-        right.b().saturating_add(top_glow),
-        right.a(),
-    );
-    let base = mesh.vertices.len() as u32;
-    for (pos, color) in [
-        (rect.left_top(), top_left),
-        (rect.right_top(), top_right),
-        (rect.right_bottom(), bottom_right),
-        (rect.left_bottom(), bottom_left),
-    ] {
-        mesh.vertices.push(egui::epaint::Vertex { pos, uv: egui::epaint::WHITE_UV, color });
-    }
-    mesh.add_triangle(base, base + 1, base + 2);
-    mesh.add_triangle(base, base + 2, base + 3);
-    ui.painter().add(egui::Shape::mesh(mesh));
+/// Paints a visible rounded monochrome gradient without changing the widget's hitbox.
+fn gradient_fill(ui: &egui::Ui, rect: Rect, left: Color32, right: Color32, _top_glow: u8) {
+    theme::rounded_gradient(ui.painter(), rect, 8.0, left, right);
 }
 
 fn icon_pill(
@@ -455,11 +427,8 @@ fn icon_pill(
     let (r, resp) = ui.allocate_exact_size(Vec2::splat(size), Sense::click());
     let active_t = ui.ctx().animate_bool_responsive(ui.id().with(("active", icon)), active);
     let hover_t = ui.ctx().animate_bool_responsive(ui.id().with(("hover", icon)), resp.hovered());
-    if active_t > 0.001 {
-        gradient_fill(ui, r, Color32::from_rgba_unmultiplied(7, 7, 8, (235.0 * active_t) as u8), Color32::from_rgba_unmultiplied(190, 190, 194, (235.0 * active_t) as u8), 16);
-    } else if hover_t > 0.001 {
-        ui.painter().rect_filled(r, 8.0, Color32::from_rgba_unmultiplied(255, 255, 255, (24.0 * hover_t) as u8));
-    }
+    let strength = (0.22 + active_t * 0.78 + hover_t * 0.18).clamp(0.0, 1.0);
+    gradient_fill(ui, r, Color32::from_rgba_unmultiplied(8, 8, 10, (110.0 * strength) as u8), Color32::from_rgba_unmultiplied(178, 178, 184, (190.0 * strength) as u8), 16);
     let col = if active_t > 0.5 { Color32::WHITE } else { tint };
     rustudio_engine::ti::paint(ui.painter(), r.shrink(size * 0.24), icon, col);
     if ui.input(|i| i.has_touch_screen()) {
@@ -482,11 +451,8 @@ fn icon_labeled_pill(
     let (r, resp) = ui.allocate_exact_size(Vec2::new(width, height), Sense::click());
     let active_t = ui.ctx().animate_bool_responsive(ui.id().with(("active", label)), active);
     let hover_t = ui.ctx().animate_bool_responsive(ui.id().with(("hover", label)), resp.hovered());
-    if active_t > 0.001 {
-        gradient_fill(ui, r, Color32::from_rgba_unmultiplied(7, 7, 8, (235.0 * active_t) as u8), Color32::from_rgba_unmultiplied(190, 190, 194, (235.0 * active_t) as u8), 16);
-    } else if hover_t > 0.001 {
-        ui.painter().rect_filled(r, 8.0, Color32::from_rgba_unmultiplied(255, 255, 255, (24.0 * hover_t) as u8));
-    }
+    let strength = (0.22 + active_t * 0.78 + hover_t * 0.18).clamp(0.0, 1.0);
+    gradient_fill(ui, r, Color32::from_rgba_unmultiplied(8, 8, 10, (110.0 * strength) as u8), Color32::from_rgba_unmultiplied(178, 178, 184, (190.0 * strength) as u8), 16);
     let col = if active_t > 0.5 { Color32::WHITE } else { tint };
     let icon_sz = (height * 0.44).clamp(13.0, 20.0);
     let icon_r = Rect::from_center_size(

@@ -10,21 +10,9 @@ use rustudio_engine::theme;
 
 fn ribbon_gradient(ui: &egui::Ui, rect: Rect, amount: f32) {
     let amount = amount.clamp(0.0, 1.0);
-    let mut mesh = egui::Mesh::default();
     let dark = Color32::from_rgba_unmultiplied(7, 7, 8, (235.0 * amount) as u8);
     let silver = Color32::from_rgba_unmultiplied(190, 190, 194, (235.0 * amount) as u8);
-    let base = mesh.vertices.len() as u32;
-    for (pos, color) in [
-        (rect.left_top(), dark),
-        (rect.right_top(), silver),
-        (rect.right_bottom(), Color32::from_rgba_unmultiplied(210, 210, 214, (235.0 * amount) as u8)),
-        (rect.left_bottom(), Color32::from_rgba_unmultiplied(18, 18, 20, (235.0 * amount) as u8)),
-    ] {
-        mesh.vertices.push(egui::epaint::Vertex { pos, uv: egui::epaint::WHITE_UV, color });
-    }
-    mesh.add_triangle(base, base + 1, base + 2);
-    mesh.add_triangle(base, base + 2, base + 3);
-    ui.painter().add(egui::Shape::mesh(mesh));
+    theme::rounded_gradient(ui.painter(), rect, 6.0, dark, silver);
 }
 
 /// The dragger settings drop-down's popup id (the `dragger_menu` action opens it).
@@ -610,12 +598,9 @@ impl Editor {
         let icon_r = Rect::from_center_size(r.center() - Vec2::new(0.0, 8.0), Vec2::splat(24.0));
         let active_t = ui.ctx().animate_bool_responsive(ui.id().with(("ribbon_active", label)), active);
         let hover_t = ui.ctx().animate_bool_responsive(ui.id().with(("ribbon_hover", label)), enabled && resp.hovered());
-        if active_t > 0.001 {
-            ribbon_gradient(ui, icon_r.expand(5.0), active_t);
-            p.rect_stroke(icon_r.expand(5.0), 4.0, egui::Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, (110.0 * active_t) as u8)), egui::StrokeKind::Inside);
-        } else if hover_t > 0.001 {
-            p.rect_filled(r, 4.0, Color32::from_rgba_unmultiplied(255, 255, 255, (24.0 * hover_t) as u8));
-        }
+        let strength = (0.18 + active_t * 0.82 + hover_t * 0.20).clamp(0.0, 1.0);
+        ribbon_gradient(ui, icon_r.expand(5.0), strength);
+        p.rect_stroke(icon_r.expand(5.0), 6.0, egui::Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, (55.0 + 90.0 * active_t) as u8)), egui::StrokeKind::Inside);
         let col = if !enabled {
             theme::TEXT_DIM.gamma_multiply(0.8)
         } else if active_t > 0.5 {

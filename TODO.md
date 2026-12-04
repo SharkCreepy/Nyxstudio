@@ -17,6 +17,7 @@ The implementation below builds on the existing Rust/WebAssembly editor, not a r
 - [x] Add lightweight, compositor-friendly animations to loading, progress and interaction states, with a reduced-motion fallback and no change to Android viewport or touch behavior.
 - [x] Refine the visual direction from flat monochrome to a clearly visible black-to-white gradient: layered loading background, gradient brand mark/progress, and a pointer-transparent ambient editor edge.
 - [x] Apply the gradient and animation inside the editor itself: Select, Move, Scale and Rotate buttons now animate their active state in mobile pills and the desktop ribbon without changing touch hitboxes.
+- [x] Extend gradients to inactive and hovered shared controls and replace square gradient meshes with genuinely rounded gradient geometry across mobile pills and desktop ribbon surfaces.
 - [ ] Verify the redesigned UI on a physical Android phone/tablet; automated build and source checks do not establish rendered-device behavior.
 
 ## Evidence

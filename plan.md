@@ -21,4 +21,5 @@
 - Apply the monochrome palette in the shared egui engine theme and the web viewer shell.
 - Add a lightweight animated Nyxstudio boot mark, black-to-white gradient shell/ambient edge, progress shimmer, panel transitions and reduced-motion fallback in `web/index.html`.
 - Paint the actual editor tool controls (Select, Move, Scale and Rotate) with animated black-to-silver gradient selected states in both the mobile action pills and desktop ribbon, while leaving their egui hitboxes and Android touch routing unchanged.
+- Extend the treatment to the shared control surfaces: inactive controls receive a restrained gradient base, hovered controls brighten smoothly, and all gradient fills use rounded geometry so the interface reads as one coherent soft-edged system.
 - Keep Android viewport, safe-area, keyboard, touch and startup compatibility code unchanged.
