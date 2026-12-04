@@ -3,7 +3,7 @@
 use egui::{Painter, Rect, Sense, Vec2};
 
 /// The same embedded artwork is used in the chrome and native window icon.
-const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/rustudio-256.png");
+const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/nyxstudio-256.png");
 
 pub fn paint_logo(p: &Painter, r: Rect) {
     let id = egui::Id::new("rustudio-app-icon");
