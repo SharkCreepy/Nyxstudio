@@ -311,7 +311,7 @@ impl Editor {
                                                 ui.add_space(6.0);
                                                 if ui
                                                     .add(
-                                                        egui::Button::new(RichText::new("Open Chrome / Roblox code page ↗").size(12.0).color(egui::Color32::WHITE))
+                                                        egui::Button::new(RichText::new("Open Chrome / Roblox code page ↗").size(12.0).color(egui::Color32::BLACK))
                                                             .fill(theme::ACCENT)
                                                             .min_size(egui::vec2(ui.available_width(), 36.0)),
                                                     )
