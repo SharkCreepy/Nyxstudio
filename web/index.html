@@ -2080,6 +2080,10 @@
       --sar: env(safe-area-inset-right, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
+      --nyx-black: #050505;
+      --nyx-charcoal: #181818;
+      --nyx-silver: #a7a7aa;
+      --nyx-white: #f7f7f7;
     }
     html, body {
       position: fixed;
@@ -2106,6 +2110,18 @@
       height: 100%;
       touch-action: none;
     }
+    #nyxstudio_gradient {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(118deg, rgba(0, 0, 0, .18) 0%, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, .10) 100%),
+        radial-gradient(ellipse at 100% 0%, rgba(255, 255, 255, .12), transparent 44%),
+        linear-gradient(180deg, rgba(255, 255, 255, .035), transparent 34%);
+      mix-blend-mode: screen;
+      opacity: .72;
+    }
     #loading_overlay {
       position: fixed;
       inset: 0;
@@ -2120,7 +2136,7 @@
       align-items: center;
       justify-content: center;
       gap: 16px;
-      background: #0b0b0c;
+      background: linear-gradient(132deg, var(--nyx-black) 0%, #101010 42%, #2b2b2d 72%, var(--nyx-white) 138%);
       z-index: 10;
       isolation: isolate;
       animation: boot-in 520ms cubic-bezier(.22, 1, .36, 1) both;
@@ -2145,8 +2161,8 @@
       place-items: center;
       border: 1px solid rgba(255,255,255,.72);
       border-radius: 14px;
-      background: #f4f4f5;
-      color: #0b0b0c;
+      background: linear-gradient(145deg, #ffffff 0%, #d7d7d9 44%, #171717 100%);
+      color: #090909;
       font: 800 16px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
       letter-spacing: -0.08em;
       box-shadow: 8px 8px 0 rgba(255,255,255,.10);
@@ -2183,14 +2199,14 @@
       width: 100%;
       height: 6px;
       border-radius: 999px;
-      background: #252527;
+      background: linear-gradient(90deg, #080808, #363638 55%, #77777a);
       overflow: hidden;
     }
     .progress-fill {
       width: 0%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #8b8b91, #ffffff, #8b8b91);
+      background: linear-gradient(90deg, #050505 0%, #77777c 28%, #ffffff 50%, #77777c 72%, #050505 100%);
       background-size: 200% 100%;
       transition: width 180ms ease-out;
       animation: shimmer 1.8s linear infinite;
@@ -2216,7 +2232,7 @@
       max-width: min(280px, 80vw);
       padding: 9px 12px;
       border-radius: 8px;
-      background: rgba(25, 25, 27, 0.9);
+      background: linear-gradient(135deg, rgba(8, 8, 8, .96), rgba(62, 62, 64, .92));
       border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
       pointer-events: none;
@@ -2298,6 +2314,7 @@
 </head>
 <body>
   <canvas id="rustudio_canvas"></canvas>
+  <div id="nyxstudio_gradient" aria-hidden="true"></div>
   <div id="loading_overlay" role="status" aria-live="polite">
     <div class="brand-mark" aria-hidden="true">N/</div>
     <div class="brand-name">NYXSTUDIO</div>

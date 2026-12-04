@@ -15,6 +15,7 @@ The implementation below builds on the existing Rust/WebAssembly editor, not a r
 - [x] Replace visible “Rustudio” product branding with “Nyxstudio” in the browser shell, PWA metadata, web viewer labels, startup errors, and core editor product surfaces while retaining internal Rust crate, DOM, storage-key and compatibility identifiers.
 - [x] Apply a cohesive black-and-white visual style to the shared editor theme and browser shell, preserving semantic warning/error colors and readable touch targets.
 - [x] Add lightweight, compositor-friendly animations to loading, progress and interaction states, with a reduced-motion fallback and no change to Android viewport or touch behavior.
+- [x] Refine the visual direction from flat monochrome to a clearly visible black-to-white gradient: layered loading background, gradient brand mark/progress, and a pointer-transparent ambient editor edge.
 - [ ] Verify the redesigned UI on a physical Android phone/tablet; automated build and source checks do not establish rendered-device behavior.
 
 ## Evidence
@@ -25,4 +26,4 @@ The final built editor, Android helper, manifest and route manifest return HTTP 
 
 ## Delivery
 
-GitHub source is saved on branch `android-touch-compatibility`, commit `594680d` (`Refresh Nyxstudio monochrome web UI`), in draft pull request https://github.com/SharkCreepy/Nyxstudio/pull/1. The repository's main branch has not been changed. This managed workspace supplies a runnable Preview and a saved static build. No production publication has been requested or performed. Static publication does not provide the optional Roblox proxy/relay backend.
+GitHub source is saved on branch `android-touch-compatibility` at `af3aad3` (UI implementation `594680d` plus validation ledger), in draft pull request https://github.com/SharkCreepy/Nyxstudio/pull/1. The repository's main branch has not been changed. The managed workspace checkpoint is `10341f7` (`Refresh Nyxstudio monochrome UI and animations`) and supplies a runnable Preview plus saved static build. No production publication has been requested or performed. Static publication does not provide the optional Roblox proxy/relay backend.
