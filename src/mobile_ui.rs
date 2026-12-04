@@ -1561,14 +1561,12 @@ impl Editor {
                                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                                     ui.set_min_height(play_h);
                                     ui.spacing_mut().item_spacing = Vec2::new(6.0, 0.0);
-                                    let play_btn = egui::Button::new(
-                                        RichText::new("▶ Play").size(12.5 * pl.scale.clamp(0.85, 1.25)).color(Color32::BLACK).strong(),
-                                    )
-                                    .fill(Color32::WHITE)
-                                    .corner_radius(egui::CornerRadius::same(9));
-                                    if ui.add_sized([play_w, play_h], play_btn).clicked() {
-                                        pending_play = true;
-                                    }
+                                    let (play_rect, play_resp) = ui.allocate_exact_size(Vec2::new(play_w, play_h), Sense::click());
+                                    let play_hover = play_resp.hovered();
+                                    let play_left = if play_hover { Color32::WHITE } else { Color32::from_rgb(190, 190, 194) };
+                                    theme::rounded_gradient(ui.painter(), play_rect, 9.0, play_left, Color32::from_rgb(24, 24, 27));
+                                    ui.painter().text(play_rect.center(), Align2::CENTER_CENTER, "▶ Play", FontId::proportional(12.5 * pl.scale.clamp(0.85, 1.25)), Color32::BLACK);
+                                    if play_resp.clicked() { pending_play = true; }
                                     if !portrait || screen.width() > 380.0 {
                                         let fps_w = 48.0 * pl.scale.clamp(0.85, 1.25);
                                         let (fr, _) = ui.allocate_exact_size(Vec2::new(fps_w, play_h), Sense::hover());

@@ -228,16 +228,14 @@ impl Editor {
                 ui.label(RichText::new("Use a short device code — no password or cookie needed.").size(12.0).color(theme::TEXT_DIM));
                 ui.add_space(10.0);
                 if a.quick.is_none() {
-                    let start = ui.add_enabled(
-                        !a.busy(),
-                        egui::Button::new(RichText::new("Sign in with a device code").color(egui::Color32::BLACK).strong())
-                            .fill(theme::ACCENT)
-                            .min_size(egui::vec2(ui.available_width(), if touch { 40.0 } else { 34.0 }))
-                            .corner_radius(egui::CornerRadius::same(10)),
+                    let (start_rect, start_resp) = ui.allocate_exact_size(
+                        egui::vec2(ui.available_width(), if touch { 44.0 } else { 36.0 }),
+                        if a.busy() { egui::Sense::hover() } else { egui::Sense::click() },
                     );
-                    if start.clicked() {
-                        todo = Some(Do::BrowserSignIn);
-                    }
+                    let start_hover = start_resp.hovered() && !a.busy();
+                    theme::rounded_gradient(ui.painter(), start_rect, 10.0, if start_hover { egui::Color32::WHITE } else { egui::Color32::from_rgb(190, 190, 194) }, egui::Color32::from_rgb(28, 28, 31));
+                    ui.painter().text(start_rect.center(), egui::Align2::CENTER_CENTER, if a.busy() { "Starting sign-in…" } else { "Sign in with a device code" }, egui::FontId::proportional(if touch { 14.0 } else { 13.0 }), egui::Color32::BLACK);
+                    if start_resp.clicked() && !a.busy() { todo = Some(Do::BrowserSignIn); }
                     ui.add_space(10.0);
                     ui.label(RichText::new("Or use the manual cookie option below.").size(11.5).color(theme::TEXT_DIM));
                     ui.add_space(6.0);
