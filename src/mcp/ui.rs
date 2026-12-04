@@ -393,7 +393,7 @@ impl Editor {
                 #[cfg(target_arch = "wasm32")]
                 let title = "Nyxstudio Web";
                 #[cfg(not(target_arch = "wasm32"))]
-                let title = "Rustudio MCP";
+                let title = "Nyxstudio MCP";
                 ui.add(egui::Label::new(RichText::new(title).strong().size(13.0).color(theme::TEXT)).truncate());
                 ui.add_space(4.0);
                 let pill_bg = Color32::from_rgba_unmultiplied(col.r(), col.g(), col.b(), 32);
