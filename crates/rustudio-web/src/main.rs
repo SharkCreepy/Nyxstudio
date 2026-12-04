@@ -1,4 +1,4 @@
-//! Entry point for `rustudio-web`.
+//! Entry point for `nyxstudio-web`.
 //!
 //! On `wasm32`, attaches `eframe::WebRunner` to `<canvas id="rustudio_canvas">`.
 //! On native targets, starts a matching desktop `eframe` window so
@@ -68,7 +68,7 @@ fn main() {
                 Some(div)
             });
             if let Some(overlay) = overlay {
-                overlay.set_inner_html("<div class=\"error-box\"><h2>Rustudio Web encountered an error</h2><pre></pre></div>");
+                overlay.set_inner_html("<div class=\"error-box\"><h2>Nyxstudio encountered an error</h2><pre></pre></div>");
                 if let Some(pre) = overlay.query_selector("pre").ok().flatten() {
                     pre.set_text_content(Some(&info.to_string()));
                 }
@@ -76,6 +76,18 @@ fn main() {
         }
     }));
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
+    // index.html publishes preflight synchronously, before WASM starts. Leave its
+    // compatibility overlay in place (rendered on DOMContentLoaded) instead of
+    // downloading assets and later replacing it with desktop GPU/flags advice.
+    // Missing preflight is not a rejection, preserving alternative host pages.
+    let preflight_supported = web_sys::window()
+        .and_then(|w| js_sys::Reflect::get(&w, &"__rswBrowserSupport".into()).ok())
+        .and_then(|support| js_sys::Reflect::get(&support, &"supported".into()).ok())
+        .and_then(|supported| supported.as_bool());
+    if preflight_supported == Some(false) {
+        log::warn!("Browser preflight rejected this environment; preserving compatibility message");
+        return;
+    }
     rustudio_core::log::record_boot(
         env!("CARGO_PKG_VERSION"),
         option_env!("RUSTUDIO_GIT_SHA").or(option_env!("RUSTUDIO_GIT")),
@@ -394,7 +406,7 @@ fn main() {
                     };
                     loading.set_inner_html(&format!(
                         "<div class=\"error-box\">\
-                           <h2>Failed to start Rustudio Web</h2>\
+                           <h2>Failed to start Nyxstudio</h2>\
                            {hint}\
                            <p style=\"font-size:12px;opacity:.85\">Diagnostics: secureContext={secure}, navigator.gpu={webgpu_present}, webgl2={webgl2_ok}</p>\
                            <pre>{err:?}</pre>\
@@ -410,12 +422,12 @@ fn main() {
 fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("Rustudio Web (Native Preview)")
+            .with_title("Nyxstudio (Native Preview)")
             .with_inner_size([1280.0, 800.0]),
         ..Default::default()
     };
     eframe::run_native(
-        "Rustudio Web",
+        "Nyxstudio",
         options,
         Box::new(|cc| Ok(Box::new(rustudio_web::WebShellApp::new(cc)))),
     )

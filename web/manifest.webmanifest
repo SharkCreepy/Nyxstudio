@@ -1,10 +1,10 @@
 {
-  "name": "Rustudio",
-  "short_name": "Rustudio",
+  "name": "Nyxstudio",
+  "short_name": "Nyxstudio",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#19191b",
-  "theme_color": "#19191b",
+  "background_color": "#0b0b0c",
+  "theme_color": "#0b0b0c",
   "icons": [
     {
       "src": "./apple-touch-icon.png",

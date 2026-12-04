@@ -1,4 +1,4 @@
-//! Rustudio Web (`eframe` + `egui-wgpu` + `rustudio-core` + `rustudio-render`).
+//! Nyxstudio Web (`eframe` + `egui-wgpu` + `rustudio-core` + `rustudio-render`).
 //!
 //! Milestone 1: Live 3D Roblox place/model viewer in the browser over WebGPU
 //! (with automatic WebGL2 fallback), Explorer/Inspector panel, fly/orbit
@@ -41,11 +41,11 @@ impl WebShellApp {
 
 fn apply_studio_theme(ctx: &egui::Context) {
     let mut visuals = egui::Visuals::dark();
-    visuals.window_fill = Color32::from_rgb(37, 37, 38);
-    visuals.panel_fill = Color32::from_rgb(37, 37, 38);
-    visuals.extreme_bg_color = Color32::from_rgb(25, 25, 27);
-    visuals.faint_bg_color = Color32::from_rgb(45, 45, 48);
-    visuals.selection.bg_fill = Color32::from_rgb(11, 90, 175);
+    visuals.window_fill = Color32::from_rgb(17, 17, 18);
+    visuals.panel_fill = Color32::from_rgb(17, 17, 18);
+    visuals.extreme_bg_color = Color32::from_rgb(8, 8, 9);
+    visuals.faint_bg_color = Color32::from_rgb(36, 36, 38);
+    visuals.selection.bg_fill = Color32::from_rgb(64, 64, 68);
     ctx.set_theme(egui::Theme::Dark);
     ctx.set_visuals_of(egui::Theme::Dark, visuals);
 }
@@ -62,16 +62,16 @@ impl eframe::App for WebShellApp {
         let ctx = ui.ctx().clone();
         self.viewer.poll_incoming_files(&ctx);
 
-        // Top Studio bar
+        // Top Nyxstudio command bar
         egui::Panel::top("top_bar")
             .exact_size(36.0)
             .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
                     ui.label(
-                        RichText::new("Rustudio Web")
+                        RichText::new("NYXSTUDIO")
                             .strong()
                             .size(14.5)
-                            .color(Color32::from_rgb(235, 238, 244)),
+                            .color(Color32::WHITE),
                     );
                     ui.separator();
 

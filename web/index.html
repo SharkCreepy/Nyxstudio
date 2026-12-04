@@ -2,17 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#19191b" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0b0b0c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Rustudio" />
-  <title>Rustudio Web</title>
+  <meta name="apple-mobile-web-app-title" content="Nyxstudio" />
+  <title>Nyxstudio</title>
   <link data-trunk rel="icon" href="../assets/icons/rustudio-256.png" />
   <link data-trunk rel="copy-file" href="apple-touch-icon.png" />
   <link data-trunk rel="copy-file" href="manifest.webmanifest" />
   <link data-trunk rel="copy-file" href="../assets/icons/rustudio-512.png" />
+  <link data-trunk rel="copy-file" href="mobile-compat.js" />
+  <link data-trunk rel="copy-file" href="manus-routes.json" />
+  <script src="./mobile-compat.js"></script>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link data-trunk rel="rust" href="../crates/rustudio-web/Cargo.toml" data-bin="rustudio-web" data-cargo-profile-release="release-web" data-wasm-opt="3" data-wasm-opt-params="--enable-simd --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int --enable-exception-handling --enable-reference-types --enable-multivalue --enable-mutable-globals" />
@@ -188,24 +191,22 @@
         }
         const isMob = typeof window.__rswIsMobile === "function" && window.__rswIsMobile();
         if (isMob) {
-          const targetW = Math.max(
-            window.innerWidth || 0,
-            document.documentElement.clientWidth || 0,
-            vv ? Math.ceil(vv.width) : 0
-          );
-          const targetH = Math.max(
-            window.innerHeight || 0,
-            document.documentElement.clientHeight || 0,
-            vv ? Math.ceil(vv.height) : 0
-          );
+          const visible = window.__rswMobileCompat.visibleViewport(window);
+          const targetW = visible.width;
+          const targetH = visible.height;
           if (targetW > 0 && targetH > 0) {
             const curR = cv.getBoundingClientRect();
-            if (Math.abs(curR.width - targetW) > 0.5 || Math.abs(curR.height - targetH) > 0.5 || Math.abs(curR.top) > 0.5) {
-              cv.style.top = "0px";
-              cv.style.left = "0px";
+            if (Math.abs(curR.width - targetW) > 0.5 || Math.abs(curR.height - targetH) > 0.5 || Math.abs(curR.top - visible.top) > 0.5 || Math.abs(curR.left - visible.left) > 0.5) {
+              cv.style.top = `${visible.top}px`;
+              cv.style.left = `${visible.left}px`;
               cv.style.width = `${targetW}px`;
               cv.style.height = `${targetH}px`;
             }
+            const root = document.documentElement.style;
+            root.setProperty("--rsw-visible-height", `${targetH}px`);
+            root.setProperty("--rsw-visible-width", `${targetW}px`);
+            root.setProperty("--rsw-visible-top", `${visible.top}px`);
+            root.setProperty("--rsw-visible-left", `${visible.left}px`);
           }
         }
         const r = cv.getBoundingClientRect();
@@ -1972,10 +1973,10 @@
         ta.select();
         const ok = document.execCommand("copy");
         ta.remove();
-        if (!ok) window.prompt("Copy Rustudio layout share code:", text);
+        if (!ok) window.prompt("Copy Nyxstudio layout share code:", text);
         return ok;
       } catch {
-        window.prompt("Copy Rustudio layout share code:", text);
+        window.prompt("Copy Nyxstudio layout share code:", text);
         return false;
       }
     };
@@ -1984,7 +1985,7 @@
     };
     window.__rswShareText = (title, text) => {
       if (navigator.share) {
-        navigator.share({ title: title || "Rustudio Layout", text }).catch(() => {});
+        navigator.share({ title: title || "Nyxstudio Layout", text }).catch(() => {});
         return true;
       }
       window.__rswCopyText(text);
@@ -2079,6 +2080,10 @@
       --sar: env(safe-area-inset-right, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
       --sal: env(safe-area-inset-left, 0px);
+      --nyx-black: #050505;
+      --nyx-charcoal: #181818;
+      --nyx-silver: #a7a7aa;
+      --nyx-white: #f7f7f7;
     }
     html, body {
       position: fixed;
@@ -2089,8 +2094,8 @@
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #19191b;
-      color: #e6ebf2;
+      background: #0b0b0c;
+      color: #f4f4f5;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       touch-action: none;
       -webkit-user-select: none;
@@ -2105,28 +2110,80 @@
       height: 100%;
       touch-action: none;
     }
+    #nyxstudio_gradient {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(118deg, rgba(0, 0, 0, .18) 0%, rgba(0, 0, 0, 0) 38%, rgba(255, 255, 255, .10) 100%),
+        radial-gradient(ellipse at 100% 0%, rgba(255, 255, 255, .12), transparent 44%),
+        linear-gradient(180deg, rgba(255, 255, 255, .035), transparent 34%);
+      mix-blend-mode: screen;
+      opacity: .72;
+    }
     #loading_overlay {
       position: fixed;
       inset: 0;
+      top: var(--rsw-visible-top, 0px);
+      left: var(--rsw-visible-left, 0px);
+      width: var(--rsw-visible-width, 100%);
+      height: var(--rsw-visible-height, 100%);
+      box-sizing: border-box;
+      padding: max(16px, var(--sat)) max(16px, var(--sar)) max(16px, var(--sab)) max(16px, var(--sal));
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      background: #19191b;
+      gap: 16px;
+      background: linear-gradient(132deg, var(--nyx-black) 0%, #101010 42%, #2b2b2d 72%, var(--nyx-white) 138%);
       z-index: 10;
+      isolation: isolate;
+      animation: boot-in 520ms cubic-bezier(.22, 1, .36, 1) both;
     }
+    #loading_overlay::before {
+      content: "";
+      position: absolute;
+      width: min(62vw, 360px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, .10);
+      border-radius: 50%;
+      box-shadow: 0 0 0 18px rgba(255, 255, 255, .025), 0 0 72px rgba(255, 255, 255, .06);
+      animation: halo 2.6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+    #loading_overlay > * { position: relative; }
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.72);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ffffff 0%, #d7d7d9 44%, #171717 100%);
+      color: #090909;
+      font: 800 16px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: -0.08em;
+      box-shadow: 8px 8px 0 rgba(255,255,255,.10);
+      animation: mark-in 650ms cubic-bezier(.22, 1, .36, 1) 120ms both;
+    }
+    .brand-name { letter-spacing: .24em; font-size: 12px; font-weight: 800; }
     .spinner {
       width: 36px;
       height: 36px;
-      border: 3px solid #2e323c;
-      border-top-color: #46a5ff;
+      border: 2px solid #363638;
+      border-top-color: #ffffff;
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.8s linear infinite, pulse 1.8s ease-in-out infinite;
     }
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    @keyframes boot-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: scale(1); } }
+    @keyframes mark-in { from { opacity: 0; transform: translateY(10px) rotate(-5deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
+    @keyframes halo { 0%, 100% { transform: scale(.94); opacity: .55; } 50% { transform: scale(1.04); opacity: 1; } }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0); } 50% { box-shadow: 0 0 0 8px rgba(255,255,255,.045); } }
     .subtitle {
       font-size: 13px;
       color: #9ba5b8;
@@ -2142,20 +2199,26 @@
       width: 100%;
       height: 6px;
       border-radius: 999px;
-      background: #272b34;
+      background: linear-gradient(90deg, #080808, #363638 55%, #77777a);
       overflow: hidden;
     }
     .progress-fill {
       width: 0%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #3b82f6, #46a5ff);
-      transition: width 120ms ease-out;
+      background: linear-gradient(90deg, #050505 0%, #77777c 28%, #ffffff 50%, #77777c 72%, #050505 100%);
+      background-size: 200% 100%;
+      transition: width 180ms ease-out;
+      animation: shimmer 1.8s linear infinite;
     }
     .progress-meta {
       font-size: 12px;
       font-variant-numeric: tabular-nums;
       color: #8b95a8;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     }
     #rsw_bg_progress {
       position: fixed;
@@ -2169,7 +2232,7 @@
       max-width: min(280px, 80vw);
       padding: 9px 12px;
       border-radius: 8px;
-      background: rgba(25, 25, 27, 0.9);
+      background: linear-gradient(135deg, rgba(8, 8, 8, .96), rgba(62, 62, 64, .92));
       border: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
       pointer-events: none;
@@ -2229,6 +2292,12 @@
     }
     .error-box {
       max-width: 640px;
+      max-height: 100%;
+      box-sizing: border-box;
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-user-select: text;
+      user-select: text;
       padding: 20px 24px;
       border-radius: 8px;
       background: #281c1e;
@@ -2245,9 +2314,11 @@
 </head>
 <body>
   <canvas id="rustudio_canvas"></canvas>
-  <div id="loading_overlay">
-    <div class="spinner"></div>
-    <div><strong>Loading Rustudio Web…</strong></div>
+  <div id="nyxstudio_gradient" aria-hidden="true"></div>
+  <div id="loading_overlay" role="status" aria-live="polite">
+    <div class="brand-mark" aria-hidden="true">N/</div>
+    <div class="brand-name">NYXSTUDIO</div>
+    <div><strong>Shaping your workspace…</strong></div>
     <div class="subtitle">Initializing WebAssembly &amp; WebGPU / WebGL2</div>
     <div class="progress-wrap" id="loading_progress_wrap">
       <div class="progress-track"><div class="progress-fill" id="loading_bar"></div></div>

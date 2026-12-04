@@ -1021,8 +1021,7 @@ impl Editor {
         self.game.viewport_rect = rect;
         rustudio_render::grass_temporal::tick(&mut self.game.cam, ui.ctx());
         let selector = self.view_selector_rect(ui.ctx(), rect);
-        let native_view_selector = !immersive && self.native_tool_loaded(crate::plugin_host::builtin_suite::VIEW_SELECTOR_ID)
-            && self.ui.show_view_selector;
+        let native_view_selector = !immersive && self.view_selector_visible(ui.ctx());
         let driving_play = self.game.play_game_input();
         let ctx = ui.ctx().clone();
         let vp_layer = ui.layer_id();
@@ -1575,7 +1574,10 @@ impl Editor {
                     i.pointer.interact_pos(),
                     i.multi_touch().is_some(),
                 ));
-                let multi_active = multi_touch || self.mobile_ui.joystick_active || self.mobile_ui.look_touch.is_some();
+                // A raw look candidate is also the first finger of a stationary
+                // hold. Its mere presence must not cancel every long-press.
+                let multi_active = multi_touch || self.mobile_ui.joystick_active
+                    || self.mobile_ui.look_touch.is_some_and(|touch| touch.dragging);
                 let gesture_busy = multi_active || self.drag.is_some() || self.marquee.is_some() || press_taken;
                 if primary_down {
                     if let Some((_, origin, phase)) = &mut self.mobile_ui.long_press {
@@ -1646,6 +1648,7 @@ impl Editor {
                 || self.mobile_ui.long_press.is_some_and(|(_, _, phase)| phase == LongPressPhase::Fired);
             let mut secondary_look_delta = Vec2::ZERO;
             let mut secondary_look_active = false;
+            let click_slop = ctx.options(|o| o.input_options.max_click_dist);
             // Copy touch events out of `ctx.input` first — calling `ctx.layer_id_at`
             // inside `ctx.input` deadlocks egui's RwLock.
             let touch_events: Vec<(egui::TouchId, egui::TouchPhase, Pos2)> = ctx.input(|i| {
@@ -1670,20 +1673,19 @@ impl Editor {
                             && self.drag.is_none()
                             && self.handle_at(rect, &handles, pos).is_none()
                         {
-                            self.mobile_ui.look_touch = Some((id, pos));
+                            self.mobile_ui.look_touch = Some(crate::mobile_ui::TouchLook::new(id, pos));
                         }
                     }
                     egui::TouchPhase::Move => {
-                        if let Some((lid, prev)) = &mut self.mobile_ui.look_touch {
-                            if *lid == id {
-                                secondary_look_delta += pos - *prev;
-                                *prev = pos;
-                                secondary_look_active = true;
+                        if let Some(touch) = &mut self.mobile_ui.look_touch {
+                            if touch.id == id {
+                                secondary_look_delta += touch.move_to(pos, click_slop);
+                                secondary_look_active = touch.dragging;
                             }
                         }
                     }
                     egui::TouchPhase::End | egui::TouchPhase::Cancel => {
-                        if self.mobile_ui.look_touch.is_some_and(|(lid, _)| lid == id) {
+                        if self.mobile_ui.look_touch.is_some_and(|touch| touch.id == id) {
                             self.mobile_ui.look_touch = None;
                         }
                     }
@@ -2906,6 +2908,24 @@ impl Editor {
         }).collect()
     }
 
+    /// Input and painting must agree: a hidden mobile ViewCube must not leave
+    /// an invisible rectangle that steals taps and camera gestures.
+    fn view_selector_visible(&self, ctx: &egui::Context) -> bool {
+        if !self.native_tool_loaded(crate::plugin_host::builtin_suite::VIEW_SELECTOR_ID)
+            || !self.ui.show_view_selector
+        {
+            return false;
+        }
+        if rustudio_core::rustudio_settings::mobile_ui() && !self.mobile_ui.customize_mode {
+            let screen = ctx.content_rect();
+            let portrait = screen.height() > screen.width();
+            if let Some(w) = self.mobile_ui.layout.widget("view_cube") {
+                return w.placement(portrait).visible;
+            }
+        }
+        true
+    }
+
     pub(crate) fn view_selector_rect(&self, ctx: &egui::Context, rect: Rect) -> Rect {
         if rustudio_core::rustudio_settings::mobile_ui() {
             let screen = ctx.content_rect();
@@ -2946,18 +2966,8 @@ impl Editor {
                 format!("{}: {:+.2}{unit}", drag.handle.tool.label(), drag.amount),
                 egui::FontId::proportional(13.0), theme::TEXT);
         }
-        if !self.native_tool_loaded(crate::plugin_host::builtin_suite::VIEW_SELECTOR_ID)
-            || !self.ui.show_view_selector
-        {
+        if !self.view_selector_visible(ui.ctx()) {
             return;
-        }
-        if rustudio_core::rustudio_settings::mobile_ui() {
-            let portrait = ui.ctx().content_rect().height() > ui.ctx().content_rect().width();
-            if let Some(w) = self.mobile_ui.layout.widget("view_cube") {
-                if !w.placement(portrait).visible && !self.mobile_ui.customize_mode {
-                    return;
-                }
-            }
         }
         let view = self.game.cam.view();
         let center = area.center() - Vec2::new(0.0, 5.0 * (area.width() / 92.0));

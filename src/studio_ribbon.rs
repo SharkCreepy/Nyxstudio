@@ -8,6 +8,13 @@ use crate::app::{Editor, Tool};
 use crate::studio_ui::{run_type_key, tab_rect_key, RibbonTab, RunType};
 use rustudio_engine::theme;
 
+fn ribbon_gradient(ui: &egui::Ui, rect: Rect, amount: f32) {
+    let amount = amount.clamp(0.0, 1.0);
+    let dark = Color32::from_rgba_unmultiplied(7, 7, 8, (235.0 * amount) as u8);
+    let silver = Color32::from_rgba_unmultiplied(190, 190, 194, (235.0 * amount) as u8);
+    theme::rounded_gradient(ui.painter(), rect, 6.0, dark, silver);
+}
+
 /// The dragger settings drop-down's popup id (the `dragger_menu` action opens it).
 pub(crate) const DRAGGER_MENU_ID: &str = "dragger_menu";
 /// Model > Constraint drop-down's popup id (the `constraint_menu` action opens it).
@@ -115,11 +122,26 @@ fn constraint_menu_entry(ui: &mut egui::Ui, entry: Option<(&str, &str)>, act: &m
 fn top_icon(ui: &mut egui::Ui, icon: &str, color: Color32, enabled: bool) -> egui::Response {
     let sense = if enabled { Sense::click() } else { Sense::hover() };
     let (r, resp) = ui.allocate_exact_size(Vec2::new(28.0, 24.0), sense);
-    if enabled && resp.hovered() {
+    if icon == "player-play-filled" && enabled {
+        let pulse = ui.ctx().animate_bool_with_time(egui::Id::new("nyx_play_gradient"), true, 0.28);
+        let left = if resp.hovered() { Color32::from_rgb(255, 255, 255) } else { Color32::from_rgb(185, 185, 190) };
+        let right = Color32::from_rgb((28.0 + 18.0 * pulse) as u8, (28.0 + 18.0 * pulse) as u8, (30.0 + 18.0 * pulse) as u8);
+        theme::rounded_gradient(ui.painter(), r.shrink(1.0), 7.0, left, right);
+        if resp.hovered() { ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand); }
+    } else if enabled && resp.hovered() {
         ui.painter().rect_filled(r, 3.0, theme::HOVER_BG);
     }
-    let col = if enabled { color } else { color.gamma_multiply(0.35) };
+    let col = if icon == "player-play-filled" && enabled { Color32::BLACK } else if enabled { color } else { color.gamma_multiply(0.35) };
     rustudio_engine::ti::paint(ui.painter(), r.shrink2(Vec2::new(6.0, 4.0)), icon, col);
+    resp
+}
+
+fn top_play_button(ui: &mut egui::Ui, enabled: bool) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(Vec2::new(68.0, 28.0), if enabled { Sense::click() } else { Sense::hover() });
+    let hover = resp.hovered() && enabled;
+    let left = if hover { Color32::WHITE } else { Color32::from_rgb(190, 190, 194) };
+    theme::rounded_gradient(ui.painter(), r, 8.0, left, Color32::from_rgb(24, 24, 27));
+    ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, "▶ Play", egui::FontId::proportional(12.0), Color32::BLACK);
     resp
 }
 
@@ -167,12 +189,12 @@ impl Editor {
                 _ => "",
             };
             let tip = format!("{}{key}", self.ui.run_type.label());
-            let resp = top_icon(ui, "player-play-filled", theme::ACCENT, mode.is_none()).on_hover_text(tip);
+            let resp = top_play_button(ui, mode.is_none()).on_hover_text(tip);
             self.ui_rects.insert("test.play", resp.rect);
             if mode.is_none() && resp.clicked() {
                 self.start_run(self.ui.run_type);
             }
-            let resp = top_icon(ui, "player-pause-filled", theme::TEXT, false).on_hover_text("Pause: not in rustudio yet");
+            let resp = top_icon(ui, "player-pause-filled", theme::TEXT, false).on_hover_text("Pause: not in Nyxstudio yet");
             self.ui_rects.insert("test.pause", resp.rect);
             let resp = top_icon(ui, "player-stop-filled", Color32::from_rgb(200, 60, 60), mode.is_some())
                 .on_hover_text("Stop (Shift+F5)");
@@ -295,7 +317,7 @@ impl Editor {
             let font = egui::FontId::proportional(15.0);
             ui.painter().text(plus.center(), egui::Align2::CENTER_CENTER, "+", font, theme::TEXT_DIM);
             ui.interact(plus, egui::Id::new("ribbon_tab_add"), Sense::hover())
-                .on_hover_text("Custom tabs: not in rustudio yet");
+                .on_hover_text("Custom tabs: not in Nyxstudio yet");
 
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().item_spacing = egui::vec2(6.0, 0.0);
@@ -317,7 +339,7 @@ impl Editor {
                     self.game.account.open = !self.game.account.open;
                     self.game.account.adding = false;
                 }
-                top_icon(ui, "bell", theme::TEXT, false).on_hover_text("Notifications: not in rustudio yet");
+                top_icon(ui, "bell", theme::TEXT, false).on_hover_text("Notifications: not in Nyxstudio yet");
                 let tc = match (&self.game.doc.cloud, &self.cloud.status) {
                     (Some(o), Some((u, s))) if *u == o.universe_id => s.describe(),
                     _ => "Open Collaborate & Live Collaborators".into(),
@@ -331,7 +353,7 @@ impl Editor {
                 if users_resp.clicked() {
                     self.cloud.live_collaborators_open = true;
                 }
-                top_icon(ui, "share", theme::TEXT, false).on_hover_text("Share: not in rustudio yet");
+                top_icon(ui, "share", theme::TEXT, false).on_hover_text("Share: not in Nyxstudio yet");
                 if ui.button("Collaborate").clicked() {self.cloud.live_collaborators_open=true;}
                 // (right to left: the MCP button sits left of Collaborate)
                 self.mcp_top_button(ui);
@@ -589,14 +611,14 @@ impl Editor {
         let ctx = ui.ctx().clone();
         let p = ui.painter().clone();
         let icon_r = Rect::from_center_size(r.center() - Vec2::new(0.0, 8.0), Vec2::splat(24.0));
-        if active {
-            p.rect_filled(icon_r.expand(5.0), 4.0, theme::ACTIVE_TAB.gamma_multiply(1.5));
-        } else if enabled && resp.hovered() {
-            p.rect_filled(r, 4.0, theme::HOVER_BG);
-        }
+        let active_t = ui.ctx().animate_bool_responsive(ui.id().with(("ribbon_active", label)), active);
+        let hover_t = ui.ctx().animate_bool_responsive(ui.id().with(("ribbon_hover", label)), enabled && resp.hovered());
+        let strength = (0.18 + active_t * 0.82 + hover_t * 0.20).clamp(0.0, 1.0);
+        ribbon_gradient(ui, icon_r.expand(5.0), strength);
+        p.rect_stroke(icon_r.expand(5.0), 6.0, egui::Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, (55.0 + 90.0 * active_t) as u8)), egui::StrokeKind::Inside);
         let col = if !enabled {
             theme::TEXT_DIM.gamma_multiply(0.8)
-        } else if active {
+        } else if active_t > 0.5 {
             Color32::WHITE
         } else {
             theme::TEXT
@@ -648,7 +670,7 @@ impl Editor {
                 {
                     format!("{label}: Roblox's built-in plugin is unavailable")
                 }
-                _ => format!("{label}: not in rustudio yet"),
+                _ => format!("{label}: not in Nyxstudio yet"),
             };
             resp.on_hover_text(tip);
         }

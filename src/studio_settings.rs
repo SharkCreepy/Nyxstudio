@@ -511,7 +511,7 @@ pub fn live(prop: &str) -> Option<i64> {
 }
 
 pub fn version() -> String {
-    format!("{} (rustudio)", env!("CARGO_PKG_VERSION"))
+    format!("{} (Nyxstudio)", env!("CARGO_PKG_VERSION"))
 }
 
 /// What a row shows in its value column.
@@ -879,7 +879,7 @@ impl Dialog {
             let r = Rect::from_min_size(top, Vec2::new(w, ROW_H - 1.0));
             ui.painter().rect_filled(r, 0.0, Color32::from_black_alpha(110));
             ui.interact(r, egui::Id::new(("studio_settings_noeffect", i)), Sense::hover())
-                .on_hover_text("No effect in rustudio yet (scripts can still read it through settings())");
+                .on_hover_text("No effect in Nyxstudio yet (scripts can still read it through settings())");
         }
     }
 

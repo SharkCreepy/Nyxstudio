@@ -66,7 +66,7 @@ impl RunType {
             RunType::ServerClients => "Server & Clients",
         }
     }
-    /// Server & Clients needs several client processes: not in rustudio yet.
+    /// Server & Clients needs several client processes: not in Nyxstudio yet.
     pub fn available(self) -> bool {
         self != RunType::ServerClients
     }
@@ -235,8 +235,8 @@ pub const FILE: &[M] = &[
     S,
     I("Open Auto Saves", "", "auto_saves"),
     S,
-    I("About rustudio", "", "about"),
-    I("Restart rustudio", "", "restart"),
+    I("About Nyxstudio", "", "about"),
+    I("Restart Nyxstudio", "", "restart"),
     S,
     I("Exit", "", "exit"),
 ];

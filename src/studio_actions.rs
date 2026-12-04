@@ -1068,7 +1068,7 @@ impl Editor {
                 };
                 #[cfg(target_arch = "wasm32")]
                 let cloud = String::new();
-                let r = ui.label(RichText::new(format!("{}{dirty}{cloud} - rustudio", self.game.doc.title)).color(theme::TEXT_DIM));
+                let r = ui.label(RichText::new(format!("{}{dirty}{cloud} - Nyxstudio", self.game.doc.title)).color(theme::TEXT_DIM));
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some((_, s)) = self.cloud.status.as_ref().filter(|_| self.game.doc.cloud.is_some()) {
                     r.on_hover_text(s.describe());
@@ -1171,19 +1171,19 @@ impl Editor {
         self.ui.debug_report.show(ctx, &self.game.log);
     }
 
-    /// File > About rustudio.
+    /// File > About Nyxstudio.
     pub fn about_ui(&mut self, ctx: &egui::Context) {
         if !self.ui.about {
             return;
         }
         let mut open = true;
-        egui::Window::new("About rustudio")
+        egui::Window::new("About Nyxstudio")
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
             .show(ctx, |ui| {
                 crate::icons::logo(ui, 32.0);
-                ui.label(RichText::new(format!("rustudio {}", env!("CARGO_PKG_VERSION"))).strong());
+                ui.label(RichText::new(format!("Nyxstudio {}", env!("CARGO_PKG_VERSION"))).strong());
                 ui.label("A native editor for Roblox places. Not made by Roblox.");
                 ui.label("Icons: Tabler Icons (MIT). See CREDITS.md.");
             });

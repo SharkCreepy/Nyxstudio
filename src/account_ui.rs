@@ -223,8 +223,23 @@ impl Editor {
         if a.adding || (!signed && !checking && accounts.is_empty()) {
             // Add account: one field, one button.
             pad(ui, 14.0, 12.0, |ui| {
-                ui.label(RichText::new("Add account").size(13.0).strong().color(theme::TEXT));
-                ui.add_space(8.0);
+                ui.label(RichText::new("Easy sign-in").size(15.0).strong().color(theme::TEXT));
+                ui.add_space(4.0);
+                ui.label(RichText::new("Use a short device code — no password or cookie needed.").size(12.0).color(theme::TEXT_DIM));
+                ui.add_space(10.0);
+                if a.quick.is_none() {
+                    let (start_rect, start_resp) = ui.allocate_exact_size(
+                        egui::vec2(ui.available_width(), if touch { 44.0 } else { 36.0 }),
+                        if a.busy() { egui::Sense::hover() } else { egui::Sense::click() },
+                    );
+                    let start_hover = start_resp.hovered() && !a.busy();
+                    theme::rounded_gradient(ui.painter(), start_rect, 10.0, if start_hover { egui::Color32::WHITE } else { egui::Color32::from_rgb(190, 190, 194) }, egui::Color32::from_rgb(28, 28, 31));
+                    ui.painter().text(start_rect.center(), egui::Align2::CENTER_CENTER, if a.busy() { "Starting sign-in…" } else { "Sign in with a device code" }, egui::FontId::proportional(if touch { 14.0 } else { 13.0 }), egui::Color32::BLACK);
+                    if start_resp.clicked() && !a.busy() { todo = Some(Do::BrowserSignIn); }
+                    ui.add_space(10.0);
+                    ui.label(RichText::new("Or use the manual cookie option below.").size(11.5).color(theme::TEXT_DIM));
+                    ui.add_space(6.0);
+                }
                 let field = ui.horizontal(|ui| {
                     let paste_w = if touch { 52.0 } else { 0.0 };
                     let te = ui.add(
@@ -280,23 +295,25 @@ impl Editor {
                                         ui.label(RichText::new(c).size(26.0).monospace().strong().color(theme::TEXT));
                                         ui.add_space(6.0);
                                         if web_or_touch {
-                                            ui.horizontal(|ui| {
+                                            ui.vertical(|ui| {
+                                                ui.set_width(ui.available_width());
                                                 if ui
                                                     .add(
                                                         egui::Button::new(RichText::new("Copy code").size(12.0).color(theme::TEXT))
                                                             .fill(theme::PANEL_ALT)
-                                                            .min_size(egui::vec2(96.0, 28.0)),
+                                                            .min_size(egui::vec2(ui.available_width(), 32.0)),
                                                     )
                                                     .clicked()
                                                 {
                                                     crate::android_bridge::clipboard_set(c);
                                                     ui.ctx().copy_text(c.clone());
                                                 }
+                                                ui.add_space(6.0);
                                                 if ui
                                                     .add(
-                                                        egui::Button::new(RichText::new("Open Roblox ↗").size(12.0).color(egui::Color32::WHITE))
+                                                        egui::Button::new(RichText::new("Open Chrome / Roblox code page ↗").size(12.0).color(egui::Color32::BLACK))
                                                             .fill(theme::ACCENT)
-                                                            .min_size(egui::vec2(118.0, 28.0)),
+                                                            .min_size(egui::vec2(ui.available_width(), 36.0)),
                                                     )
                                                     .clicked()
                                                 {
@@ -341,12 +358,12 @@ impl Editor {
                 } else if auth_mode == AuthHostMode::Full {
                     let browser = ui.add_enabled(
                         !a.busy(),
-                        egui::Button::new(RichText::new("Sign in with your browser").color(theme::TEXT))
+                        egui::Button::new(RichText::new("Restart device-code sign in").color(theme::TEXT))
                             .min_size(egui::vec2(ui.available_width(), 26.0)),
                     );
                     ui.add_space(4.0);
                     ui.label(
-                        RichText::new("Shows a code to confirm on roblox.com, in the browser you're signed in to")
+                        RichText::new("Roblox opens a code page in Chrome or your default browser.")
                             .size(11.5)
                             .color(theme::TEXT_DIM),
                     );
