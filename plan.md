@@ -23,3 +23,7 @@
 - Paint the actual editor tool controls (Select, Move, Scale and Rotate) with animated black-to-silver gradient selected states in both the mobile action pills and desktop ribbon, while leaving their egui hitboxes and Android touch routing unchanged.
 - Extend the treatment to the shared control surfaces: inactive controls receive a restrained gradient base, hovered controls brighten smoothly, and all gradient fills use rounded geometry so the interface reads as one coherent soft-edged system.
 - Keep Android viewport, safe-area, keyboard, touch and startup compatibility code unchanged.
+
+## Responsive Start Page
+
+The Start Page now uses a rounded animated gradient hero with first-class New, Open File, and Open Folder actions. Desktop keeps the navigation rail and spacious multi-column grids; narrow layouts use a scroll-first flow, touch-safe actions, and balanced responsive cards. Existing template, cloud, recent-file, account, search, jump, and navigation dispatch is preserved.

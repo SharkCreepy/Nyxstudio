@@ -1253,6 +1253,40 @@ impl Editor {
         ui.add_space(6.0);
     }
 
+    fn start_hero(&mut self, ui: &mut egui::Ui, touch: bool, narrow: bool, todo: &mut Vec<Do>) {
+        let h = if narrow { if touch { 176.0 } else { 154.0 } } else { 142.0 };
+        let (r, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), h), Sense::hover());
+        let p = ui.painter();
+        let t = ui.ctx().animate_bool_with_time(egui::Id::new("start_hero_glow"), true, 0.7);
+        let left = Color32::from_rgba_unmultiplied(255, 255, 255, (18.0 + 18.0 * t) as u8);
+        let right = Color32::from_rgba_unmultiplied(70, 70, 74, (150.0 + 20.0 * t) as u8);
+        theme::rounded_gradient(p, r, 18.0, left, right);
+        p.rect_stroke(r, CornerRadius::same(18), Stroke::new(1.0, Color32::from_white_alpha(48)), egui::StrokeKind::Inside);
+        let title = if narrow { "Build something memorable." } else { "Start creating with Nyxstudio." };
+        let subtitle = if narrow { "Open a place, choose a template, or continue where you left off." } else { "A focused home for your places, templates, and recent work." };
+        p.text(r.min + Vec2::new(20.0, 30.0), egui::Align2::LEFT_CENTER, title, egui::FontId::proportional(if touch { 22.0 } else { 25.0 }), Color32::WHITE);
+        p.text(r.min + Vec2::new(20.0, 56.0), egui::Align2::LEFT_CENTER, subtitle, egui::FontId::proportional(if touch { 13.5 } else { 14.0 }), Color32::from_white_alpha(190));
+        let button_h = if touch { 40.0 } else { 32.0 };
+        let button_w = if narrow { ((r.width() - 48.0) / 3.0).max(82.0) } else { 126.0 };
+        let mut action = |ui: &mut egui::Ui, label: &str, do_action: Do| {
+            let b = egui::Button::new(RichText::new(label).color(Color32::BLACK).strong()).min_size(Vec2::new(button_w, button_h)).fill(Color32::WHITE).corner_radius(CornerRadius::same(10));
+            if ui.add(b).clicked() { todo.push(do_action); }
+        };
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            if narrow {
+                action(ui, "+ New", Do::Template(self.start.default_template()));
+                action(ui, "Open file", Do::OpenFile(None));
+                action(ui, "Folder", Do::OpenFolder);
+            } else {
+                action(ui, "+ New experience", Do::Template(self.start.default_template()));
+                action(ui, "Open file", Do::OpenFile(None));
+                action(ui, "Open folder", Do::OpenFolder);
+            }
+        });
+        ui.add_space(if touch { 12.0 } else { 10.0 });
+    }
+
     fn start_body(&mut self, ui: &mut egui::Ui, touch: bool, narrow: bool, bottom_inset: f32, ime_h: f32, todo: &mut Vec<Do>) {
         // The open-by-ID row sits at the bottom, as in File > Open from Roblox.
         egui::Panel::bottom("start_url")
@@ -1265,6 +1299,8 @@ impl Editor {
                     ui.add_space(extra_bottom);
                 }
             });
+
+        self.start_hero(ui, touch, narrow, todo);
 
         if narrow {
             self.start_narrow_nav(ui, todo);
@@ -2220,11 +2256,12 @@ fn card(ui: &mut egui::Ui, cs: CardSize, title: &str, sub: &str, thumb: impl FnO
 
 fn paint_card(ui: &egui::Ui, r: Rect, cs: CardSize, hov: bool, title: &str, sub: &str, thumb: impl FnOnce(&egui::Painter, Rect)) {
     let p = ui.painter().with_clip_rect(r);
-    p.rect_filled(r, CornerRadius::same(6), if hov { theme::ACTIVE_TAB } else { theme::PANEL_DARK });
+    let (left, right) = if hov { (Color32::from_rgb(92, 92, 96), Color32::from_rgb(22, 22, 24)) } else { (Color32::from_rgb(42, 42, 45), Color32::from_rgb(13, 13, 15)) };
+    theme::rounded_gradient(&p, r, 10.0, left, right);
     let tr = Rect::from_min_size(r.min, Vec2::new(r.width(), cs.thumb_h));
     thumb(&p.with_clip_rect(tr), tr);
     if hov {
-        p.rect_stroke(r, CornerRadius::same(6), Stroke::new(1.5, theme::SELECT), egui::StrokeKind::Inside);
+        p.rect_stroke(r, CornerRadius::same(10), Stroke::new(1.5, theme::SELECT), egui::StrokeKind::Inside);
     }
     let font = egui::FontId::proportional(cs.title_pt);
     let title = elide(&p, title, &font, r.width() - 20.0);
