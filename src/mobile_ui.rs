@@ -118,6 +118,38 @@ pub enum LongPressPhase {
     Cancelled,
 }
 
+/// One viewport finger, which remains a tap/hold until it exceeds egui's click slop.
+#[derive(Debug, Clone, Copy)]
+pub struct TouchLook {
+    pub id: egui::TouchId,
+    origin: Pos2,
+    pos: Pos2,
+    pub dragging: bool,
+}
+
+impl TouchLook {
+    pub fn new(id: egui::TouchId, pos: Pos2) -> Self {
+        Self {
+            id,
+            origin: pos,
+            pos,
+            dragging: false,
+        }
+    }
+
+    /// Uses the UI's existing touch slop, not a second camera sensitivity threshold.
+    pub fn move_to(&mut self, pos: Pos2, click_slop: f32) -> Vec2 {
+        let delta = pos - self.pos;
+        self.pos = pos;
+        self.dragging |= (pos - self.origin).length() > click_slop;
+        if self.dragging {
+            delta
+        } else {
+            Vec2::ZERO
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum EditDragKind {
     Move,
@@ -248,8 +280,8 @@ pub struct MobileUiState {
     pub joystick_mouse_origin: Option<Pos2>,
     /// Active touch finger currently holding an Up/Down altitude button (id + +1/-1).
     pub altitude_touch: Option<(egui::TouchId, f32)>,
-    /// Secondary touch finger looking around the viewport while the fly pad is held.
-    pub look_touch: Option<(egui::TouchId, Pos2)>,
+    /// Viewport touch candidate; only rotates after moving beyond the touch click slop.
+    pub look_touch: Option<TouchLook>,
     /// Expanded interactive touch zone of the left-thumb dynamic fly joystick.
     pub joystick_zone_rect: Rect,
     /// Expanded interactive touch zone of the right-thumb Up/Down altitude buttons.
@@ -456,6 +488,13 @@ fn safe_bounds(screen: Rect, insets: [f32; 4], right_reserved: f32) -> [f32; 4] 
         screen.min.y + insets[1].max(4.0),
         (screen.max.x - insets[2].max(4.0) - right_reserved).max(screen.min.x + 180.0),
         screen.max.y - insets[3].max(4.0),
+    ]
+}
+
+fn bounded_bar_size(bounds: [f32; 4], size: [f32; 2]) -> [f32; 2] {
+    [
+        size[0].min((bounds[2] - bounds[0]).max(0.0)),
+        size[1].min((bounds[3] - bounds[1]).max(0.0)),
     ]
 }
 
@@ -1615,6 +1654,9 @@ impl Editor {
                     } else {
                         bounds
                     };
+                    // Resolve the visible bar, not its unbounded contents. Long selection
+                    // and custom bars must stay reachable on phones and after rotation.
+                    let est = bounded_bar_size(use_bounds, est);
                     let [x, y] = pl.resolve_top_left(use_bounds, est);
 
                     let sel_label = if *only_when_selected {
@@ -1880,17 +1922,30 @@ impl Editor {
                                 };
 
                                 if horizontal {
-                                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                                        ui.set_min_height(tile_h);
-                                        ui.spacing_mut().item_spacing = Vec2::new(if use_icon_labels { 2.0 } else { 3.0 }, 0.0);
-                                        render_items(ui);
-                                    });
+                                    // The 12dp frame margin is the existing 6dp on each side.
+                                    egui::ScrollArea::horizontal()
+                                        .id_salt(("mobile_bar_scroll", &w.id))
+                                        .max_width((use_bounds[2] - use_bounds[0] - 12.0).max(0.0))
+                                        .min_scrolled_width(0.0)
+                                        .show(ui, |ui| {
+                                            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                                                ui.set_min_height(tile_h);
+                                                ui.spacing_mut().item_spacing = Vec2::new(if use_icon_labels { 2.0 } else { 3.0 }, 0.0);
+                                                render_items(ui);
+                                            });
+                                        });
                                 } else {
-                                    ui.vertical(|ui| {
-                                        ui.set_max_width(tile_w + 8.0);
-                                        ui.spacing_mut().item_spacing = Vec2::new(0.0, if use_icon_labels { 2.0 } else { 4.0 });
-                                        render_items(ui);
-                                    });
+                                    egui::ScrollArea::vertical()
+                                        .id_salt(("mobile_bar_scroll", &w.id))
+                                        .max_height((use_bounds[3] - use_bounds[1] - 12.0).max(0.0))
+                                        .min_scrolled_height(0.0)
+                                        .show(ui, |ui| {
+                                            ui.vertical(|ui| {
+                                                ui.set_max_width(tile_w + 8.0);
+                                                ui.spacing_mut().item_spacing = Vec2::new(0.0, if use_icon_labels { 2.0 } else { 4.0 });
+                                                render_items(ui);
+                                            });
+                                        });
                                 }
                             });
                         });
@@ -5550,5 +5605,65 @@ impl Editor {
                         }
                     });
             });
+    }
+}
+
+#[cfg(test)]
+mod mobile_input_tests {
+    use super::*;
+    use rustudio_core::mobile_layout::{AnchorH, AnchorV};
+
+    #[test]
+    fn stationary_touch_remains_a_hold_candidate() {
+        let mut touch = TouchLook::new(egui::TouchId(1), Pos2::new(100.0, 100.0));
+        for _ in 0..10 {
+            assert_eq!(touch.move_to(Pos2::new(100.0, 100.0), 16.0), Vec2::ZERO);
+            assert!(!touch.dragging, "a stationary look candidate must not cancel long-press");
+        }
+    }
+
+    #[test]
+    fn touch_jitter_does_not_rotate_the_camera() {
+        let mut touch = TouchLook::new(egui::TouchId(1), Pos2::new(100.0, 100.0));
+        for pos in [Pos2::new(104.0, 103.0), Pos2::new(97.0, 99.0), Pos2::new(100.0, 100.0)] {
+            assert_eq!(touch.move_to(pos, 16.0), Vec2::ZERO);
+            assert!(!touch.dragging);
+        }
+    }
+
+    #[test]
+    fn touch_drag_uses_total_travel_then_continues_inside_slop() {
+        let mut touch = TouchLook::new(egui::TouchId(1), Pos2::new(100.0, 100.0));
+        assert_eq!(touch.move_to(Pos2::new(108.0, 100.0), 16.0), Vec2::ZERO);
+        assert_eq!(touch.move_to(Pos2::new(116.0, 100.0), 16.0), Vec2::ZERO);
+        assert_eq!(touch.move_to(Pos2::new(120.0, 100.0), 16.0), Vec2::new(4.0, 0.0));
+        assert!(touch.dragging);
+        assert_eq!(touch.move_to(Pos2::new(110.0, 100.0), 16.0), Vec2::new(-10.0, 0.0));
+        assert!(touch.dragging, "pausing or returning to the origin must not rearm a hold");
+    }
+
+    #[test]
+    fn oversized_phone_bars_resolve_inside_safe_area_in_both_orientations() {
+        for screen in [Vec2::new(360.0, 800.0), Vec2::new(800.0, 360.0)] {
+            let bounds = safe_bounds(Rect::from_min_size(Pos2::ZERO, screen), [24.0, 12.0, 16.0, 20.0], 0.0);
+            let size = bounded_bar_size(bounds, [1200.0, 900.0]);
+            let placement = WidgetPlacement::new(AnchorH::Right, AnchorV::Bottom, 8.0, 8.0);
+            let [x, y] = placement.resolve_top_left(bounds, size);
+            assert!(x >= bounds[0] && y >= bounds[1]);
+            assert!(x + size[0] <= bounds[2] && y + size[1] <= bounds[3]);
+        }
+    }
+
+    #[test]
+    fn tablet_bars_honor_drawer_reservation_without_enlarging_short_bars() {
+        let screen = Rect::from_min_size(Pos2::new(10.0, 20.0), Vec2::new(1280.0, 800.0));
+        let bounds = safe_bounds(screen, [16.0, 8.0, 24.0, 12.0], 360.0);
+        assert_eq!(bounded_bar_size(bounds, [200.0, 44.0]), [200.0, 44.0]);
+        let size = bounded_bar_size(bounds, [1400.0, 44.0]);
+        let placement = WidgetPlacement::new(AnchorH::Center, AnchorV::Bottom, 0.0, 8.0);
+        let [x, y] = placement.resolve_top_left(bounds, size);
+        assert!(x >= screen.min.x + 16.0);
+        assert!(x + size[0] <= screen.max.x - 24.0 - 360.0);
+        assert!(y + size[1] <= screen.max.y - 12.0);
     }
 }

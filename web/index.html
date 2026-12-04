@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#19191b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,6 +13,8 @@
   <link data-trunk rel="copy-file" href="apple-touch-icon.png" />
   <link data-trunk rel="copy-file" href="manifest.webmanifest" />
   <link data-trunk rel="copy-file" href="../assets/icons/rustudio-512.png" />
+  <link data-trunk rel="copy-file" href="mobile-compat.js" />
+  <script src="./mobile-compat.js"></script>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link data-trunk rel="rust" href="../crates/rustudio-web/Cargo.toml" data-bin="rustudio-web" data-cargo-profile-release="release-web" data-wasm-opt="3" data-wasm-opt-params="--enable-simd --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int --enable-exception-handling --enable-reference-types --enable-multivalue --enable-mutable-globals" />
@@ -188,24 +190,22 @@
         }
         const isMob = typeof window.__rswIsMobile === "function" && window.__rswIsMobile();
         if (isMob) {
-          const targetW = Math.max(
-            window.innerWidth || 0,
-            document.documentElement.clientWidth || 0,
-            vv ? Math.ceil(vv.width) : 0
-          );
-          const targetH = Math.max(
-            window.innerHeight || 0,
-            document.documentElement.clientHeight || 0,
-            vv ? Math.ceil(vv.height) : 0
-          );
+          const visible = window.__rswMobileCompat.visibleViewport(window);
+          const targetW = visible.width;
+          const targetH = visible.height;
           if (targetW > 0 && targetH > 0) {
             const curR = cv.getBoundingClientRect();
-            if (Math.abs(curR.width - targetW) > 0.5 || Math.abs(curR.height - targetH) > 0.5 || Math.abs(curR.top) > 0.5) {
-              cv.style.top = "0px";
-              cv.style.left = "0px";
+            if (Math.abs(curR.width - targetW) > 0.5 || Math.abs(curR.height - targetH) > 0.5 || Math.abs(curR.top - visible.top) > 0.5 || Math.abs(curR.left - visible.left) > 0.5) {
+              cv.style.top = `${visible.top}px`;
+              cv.style.left = `${visible.left}px`;
               cv.style.width = `${targetW}px`;
               cv.style.height = `${targetH}px`;
             }
+            const root = document.documentElement.style;
+            root.setProperty("--rsw-visible-height", `${targetH}px`);
+            root.setProperty("--rsw-visible-width", `${targetW}px`);
+            root.setProperty("--rsw-visible-top", `${visible.top}px`);
+            root.setProperty("--rsw-visible-left", `${visible.left}px`);
           }
         }
         const r = cv.getBoundingClientRect();
@@ -2108,6 +2108,12 @@
     #loading_overlay {
       position: fixed;
       inset: 0;
+      top: var(--rsw-visible-top, 0px);
+      left: var(--rsw-visible-left, 0px);
+      width: var(--rsw-visible-width, 100%);
+      height: var(--rsw-visible-height, 100%);
+      box-sizing: border-box;
+      padding: max(16px, var(--sat)) max(16px, var(--sar)) max(16px, var(--sab)) max(16px, var(--sal));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -2229,6 +2235,12 @@
     }
     .error-box {
       max-width: 640px;
+      max-height: 100%;
+      box-sizing: border-box;
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-user-select: text;
+      user-select: text;
       padding: 20px 24px;
       border-radius: 8px;
       background: #281c1e;
@@ -2245,7 +2257,7 @@
 </head>
 <body>
   <canvas id="rustudio_canvas"></canvas>
-  <div id="loading_overlay">
+  <div id="loading_overlay" role="status" aria-live="polite">
     <div class="spinner"></div>
     <div><strong>Loading Rustudio Web…</strong></div>
     <div class="subtitle">Initializing WebAssembly &amp; WebGPU / WebGL2</div>

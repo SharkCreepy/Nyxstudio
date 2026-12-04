@@ -76,6 +76,18 @@ fn main() {
         }
     }));
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
+    // index.html publishes preflight synchronously, before WASM starts. Leave its
+    // compatibility overlay in place (rendered on DOMContentLoaded) instead of
+    // downloading assets and later replacing it with desktop GPU/flags advice.
+    // Missing preflight is not a rejection, preserving alternative host pages.
+    let preflight_supported = web_sys::window()
+        .and_then(|w| js_sys::Reflect::get(&w, &"__rswBrowserSupport".into()).ok())
+        .and_then(|support| js_sys::Reflect::get(&support, &"supported".into()).ok())
+        .and_then(|supported| supported.as_bool());
+    if preflight_supported == Some(false) {
+        log::warn!("Browser preflight rejected this environment; preserving compatibility message");
+        return;
+    }
     rustudio_core::log::record_boot(
         env!("CARGO_PKG_VERSION"),
         option_env!("RUSTUDIO_GIT_SHA").or(option_env!("RUSTUDIO_GIT")),
