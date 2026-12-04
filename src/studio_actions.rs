@@ -1171,7 +1171,7 @@ impl Editor {
         self.ui.debug_report.show(ctx, &self.game.log);
     }
 
-    /// File > About rustudio.
+    /// File > About Nyxstudio.
     pub fn about_ui(&mut self, ctx: &egui::Context) {
         if !self.ui.about {
             return;

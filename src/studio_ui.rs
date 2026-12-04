@@ -66,7 +66,7 @@ impl RunType {
             RunType::ServerClients => "Server & Clients",
         }
     }
-    /// Server & Clients needs several client processes: not in rustudio yet.
+    /// Server & Clients needs several client processes: not in Nyxstudio yet.
     pub fn available(self) -> bool {
         self != RunType::ServerClients
     }
