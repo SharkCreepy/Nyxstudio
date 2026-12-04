@@ -751,7 +751,7 @@ impl RustudioApp {
         };
         ed.init_native_plugin_suite();
         ed.info(format!(
-            "rustudio {} ready. Reflection database has {} classes.",
+            "Nyxstudio {} ready. Reflection database has {} classes.",
             env!("CARGO_PKG_VERSION"),
             doc::db().classes.len()
         ));

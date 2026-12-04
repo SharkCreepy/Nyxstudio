@@ -472,9 +472,9 @@ impl DebugReportDialog {
         }
         let count = self.unseen_crashes.len();
         let label = if count == 1 {
-            "Rustudio crashed in the previous session."
+            "Nyxstudio crashed in the previous session."
         } else {
-            "Rustudio crashed in a previous session."
+            "Nyxstudio crashed in a previous session."
         };
         egui::Area::new(egui::Id::new("rustudio_crash_notice"))
             .anchor(Align2::RIGHT_TOP, Vec2::new(-12.0, 56.0))

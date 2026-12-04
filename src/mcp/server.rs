@@ -421,7 +421,7 @@ fn instructions(info: &J) -> String {
     #[cfg(target_arch = "wasm32")]
     {
         return format!(
-            "This is an open Rustudio Web browser tab (\"{place}\"): Roblox Studio running in the browser. Tools act on it live: \
+            "This is an open Nyxstudio Web browser tab (\"{place}\"): Roblox Studio running in the browser. Tools act on it live: \
              the Explorer tree, properties, scripts, Play / Run and Luau in Play DataModels, Output, 3D viewport screenshots, \
              MicroProfiler captures, and a live Team Create session when one is open. Paths are GetFullName paths (\"Workspace.Map.Door\"). \
              Writes are undoable (undo). On a live Team Create place, writes reach every collaborator and script edits become \

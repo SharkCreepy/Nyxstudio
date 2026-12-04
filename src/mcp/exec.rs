@@ -397,7 +397,7 @@ impl Editor {
             None => {
                 #[cfg(target_arch = "wasm32")]
                 {
-                    return Err("Edit-mode Luau eval isn't available in Rustudio Web yet. Use set_properties / set_source / create_instance in edit mode, or start play and pass target \"server\" or \"client\".".into());
+                    return Err("Edit-mode Luau eval isn't available in Nyxstudio Web yet. Use set_properties / set_source / create_instance in edit mode, or start play and pass target \"server\" or \"client\".".into());
                 }
                 #[cfg(not(target_arch = "wasm32"))]
                 {

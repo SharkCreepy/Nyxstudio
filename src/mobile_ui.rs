@@ -3595,7 +3595,7 @@ impl Editor {
             rustudio_engine::ti::paint(ui.painter(), icon_rect, "puzzle", theme::TEXT_DIM);
             ui.add_space(6.0);
             ui.label(
-                RichText::new("Plugins are not yet available in Rustudio Web.")
+                RichText::new("Plugins are not yet available in Nyxstudio Web.")
                     .size(12.5)
                     .color(theme::TEXT)
                     .strong(),

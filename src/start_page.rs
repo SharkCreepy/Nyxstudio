@@ -1021,7 +1021,7 @@ impl Editor {
             crate::icons::logo(ui, if narrow { 24.0 } else { 26.0 });
             if !narrow || ui.available_width() > 300.0 {
                 ui.add_space(4.0);
-                ui.label(RichText::new("rustudio").size(if narrow { 15.0 } else { 16.0 }).strong().color(theme::TEXT));
+                ui.label(RichText::new("nyxstudio").size(if narrow { 15.0 } else { 16.0 }).strong().color(theme::TEXT));
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let mut label = if self.game.account.signed_in() {
@@ -1175,7 +1175,7 @@ impl Editor {
         });
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
             ui.label(
-                RichText::new(format!("rustudio {}", env!("CARGO_PKG_VERSION")))
+                RichText::new(format!("nyxstudio {}", env!("CARGO_PKG_VERSION")))
                     .small()
                     .color(theme::TEXT_DIM),
             );
@@ -2464,7 +2464,7 @@ mod tests {
             }
             let got = doc.prop(r, prop).map(|v| super::studio_diff::norm(doc, &v)).unwrap_or_else(|| "<none>".into());
             if got != *value {
-                bad.push(format!("{path}.{prop}: Studio {value}, rustudio {got}"));
+                bad.push(format!("{path}.{prop}: Studio {value}, Nyxstudio {got}"));
             }
         }
         assert!(bad.is_empty(), "{}", bad.join("\n"));

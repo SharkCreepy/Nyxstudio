@@ -234,7 +234,7 @@ pub fn member_meta() -> &'static HashMap<(String, String), (Option<i32>, bool)> 
 const AVATAR_TYPES: [(&str, u32, &str); 3] = [
     ("R15", 1, "Characters use the R15 body (15 parts)."),
     ("R6", 0, "Characters use the classic R6 body (6 parts)."),
-    ("Player Choice", 2, "Each player's own avatar decides (rustudio: your avatar when signed in, else R15)."),
+    ("Player Choice", 2, "Each player's own avatar decides (Nyxstudio: your avatar when signed in, else R15)."),
 ];
 
 impl Editor {

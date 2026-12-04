@@ -1069,7 +1069,7 @@ impl Editor {
                 );
                 ui.add_space(6.0);
                 ui.label(
-                    "Joining a live Team Create session from Rustudio Web runs RUPP + QUIC v1 + \
+                    "Joining a live Team Create session from Nyxstudio Web runs RUPP + QUIC v1 + \
                      TLS 1.3 directly in your browser over the local WebSocket-to-UDP relay. \
                      Using an unofficial client may risk account moderation or sync issues \
                      compared to opening a local copy.",

@@ -490,7 +490,7 @@ pub(crate) fn execute_tool(ed: &mut Editor, name: &str, args: &J) -> ToolExec {
                     },
                 }
             } else {
-                ToolExec::err(format!("Unsupported tool '{other}' in Rustudio Assistant."))
+                ToolExec::err(format!("Unsupported tool '{other}' in Nyxstudio Assistant."))
             }
         }
     }

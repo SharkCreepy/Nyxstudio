@@ -391,7 +391,7 @@ impl Editor {
             .inner_margin(egui::Margin { left: 14, right: 12, top: 4, bottom: 10 })
             .show(ui, |ui| {
                 #[cfg(target_arch = "wasm32")]
-                let title = "Rustudio Web";
+                let title = "Nyxstudio Web";
                 #[cfg(not(target_arch = "wasm32"))]
                 let title = "Rustudio MCP";
                 ui.add(egui::Label::new(RichText::new(title).strong().size(13.0).color(theme::TEXT)).truncate());
@@ -705,7 +705,7 @@ impl Editor {
                 ui.add_space(10.0);
                 info_banner(
                     ui,
-                    "Keep Rustudio Web in the foreground while an agent calls tools (iOS pauses background tabs).",
+                    "Keep Nyxstudio Web in the foreground while an agent calls tools (iOS pauses background tabs).",
                 );
             }
         }

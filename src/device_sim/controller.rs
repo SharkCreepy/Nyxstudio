@@ -138,7 +138,7 @@ pub fn panel(ui: &mut egui::Ui, sim: &DeviceSim) -> Vec<String> {
     });
     top.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
         ui.add_enabled(false, egui::Button::new("Edit mappings"))
-            .on_disabled_hover_text("The key map is fixed in Rustudio");
+            .on_disabled_hover_text("The key map is fixed in Nyxstudio");
     });
     let sep = full.min.y + 39.0;
     ui.painter().hline(full.x_range(), sep, Stroke::new(1.0, theme::DIVIDER));
@@ -256,7 +256,7 @@ fn vr_section(ui: &mut egui::Ui, full: Rect, y: f32) {
     let mut c = ui.new_child(egui::UiBuilder::new().max_rect(r).layout(egui::Layout::top_down(egui::Align::Min)));
     c.disable();
     c.add_space(6.0);
-    c.label("VR controllers aren't simulated in Rustudio.");
+    c.label("VR controllers aren't simulated in Nyxstudio.");
     c.horizontal(|ui| {
         ui.label("Move and rotate:");
         ui.add(egui::RadioButton::new(false, ""));
