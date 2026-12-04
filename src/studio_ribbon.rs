@@ -136,6 +136,15 @@ fn top_icon(ui: &mut egui::Ui, icon: &str, color: Color32, enabled: bool) -> egu
     resp
 }
 
+fn top_play_button(ui: &mut egui::Ui, enabled: bool) -> egui::Response {
+    let (r, resp) = ui.allocate_exact_size(Vec2::new(68.0, 28.0), if enabled { Sense::click() } else { Sense::hover() });
+    let hover = resp.hovered() && enabled;
+    let left = if hover { Color32::WHITE } else { Color32::from_rgb(190, 190, 194) };
+    theme::rounded_gradient(ui.painter(), r, 8.0, left, Color32::from_rgb(24, 24, 27));
+    ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, "▶ Play", egui::FontId::proportional(12.0), Color32::BLACK);
+    resp
+}
+
 fn tool_key(t: Tool) -> &'static str {
     match t {
         Tool::None => "tool.none",
@@ -180,7 +189,7 @@ impl Editor {
                 _ => "",
             };
             let tip = format!("{}{key}", self.ui.run_type.label());
-            let resp = top_icon(ui, "player-play-filled", theme::ACCENT, mode.is_none()).on_hover_text(tip);
+            let resp = top_play_button(ui, mode.is_none()).on_hover_text(tip);
             self.ui_rects.insert("test.play", resp.rect);
             if mode.is_none() && resp.clicked() {
                 self.start_run(self.ui.run_type);
