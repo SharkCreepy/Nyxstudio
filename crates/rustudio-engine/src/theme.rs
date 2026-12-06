@@ -41,6 +41,14 @@ pub const ERROR: Color32 = Color32::from_rgb(240, 96, 86);
 /// fan keeps the corners genuinely rounded instead of drawing a square mesh;
 /// callers still own the response and hitbox separately.
 pub fn rounded_gradient(painter: &Painter, rect: Rect, radius: f32, left: Color32, right: Color32) {
+    let right = match rustudio_core::rustudio_settings::saved_value("nyx_theme")
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .as_deref()
+    {
+        Some("silver") => Color32::from_rgb(190, 190, 196),
+        Some("ink") => Color32::from_rgb(72, 72, 78),
+        _ => right,
+    };
     let radius = radius.min(rect.width() * 0.5).min(rect.height() * 0.5).max(0.0);
     let mut points = Vec::with_capacity(20);
     let corners = [
@@ -105,11 +113,19 @@ pub fn apply(ctx: &egui::Context) {
     ] {
         w.corner_radius = CornerRadius::same(2);
     }
-    style.spacing.item_spacing = egui::vec2(6.0, 4.0);
+    let saved = |key: &str| rustudio_core::rustudio_settings::saved_value(key);
+    let compact = saved("nyx_layout").and_then(|v| v.as_str().map(|s| s == "compact")).unwrap_or(false);
+    let reduced_motion = saved("nyx_reduced_motion").and_then(|v| v.as_bool()).unwrap_or(false);
+    let intensity = saved("nyx_accent").and_then(|v| v.as_f64()).unwrap_or(1.0) as f32;
+    let accent = ACCENT.gamma_multiply(intensity.clamp(0.55, 1.45));
+    v.selection.stroke = Stroke::new(1.0, accent);
+    v.hyperlink_color = accent;
+    v.widgets.active.bg_fill = SELECT_BG.gamma_multiply(intensity.clamp(0.7, 1.25));
+    style.spacing.item_spacing = if compact { egui::vec2(4.0, 2.0) } else { egui::vec2(6.0, 4.0) };
     // Short transitions make controls feel tactile without a persistent
     // repaint loop or any change to editor input handling.
-    style.animation_time = 0.16;
-    style.spacing.button_padding = egui::vec2(6.0, 2.0);
+    style.animation_time = if reduced_motion { 0.0 } else { 0.16 };
+    style.spacing.button_padding = if compact { egui::vec2(5.0, 1.0) } else { egui::vec2(6.0, 2.0) };
     // Studio's scroll bars take their own strip beside the content (Qt);
     // egui's default floats them over it, covering the right edge of rows
     // (values, checkboxes, buttons) so they can't be clicked.

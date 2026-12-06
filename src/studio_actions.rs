@@ -185,7 +185,7 @@ impl Editor {
                 self.native_tool_loaded(crate::plugin_host::builtin_suite::RIG_BUILDER_ID),
                 None,
             ),
-            "about" | "exit" | "studio_settings" | "debug_report" => (true, None),
+            "about" | "exit" | "studio_settings" | "nyxstudio_preferences" | "nyxstudio_tour" | "nyxstudio_whats_new" | "nyxstudio_shortcuts" | "nyxstudio_gestures" | "debug_report" => (true, None),
             "debug_logging" => (true, Some(crate::debug_report::is_debug_logging_enabled())),
             "logs_folder" => (!cfg!(target_arch = "wasm32"), None),
             "customize_shortcuts" => (true, Some(self.plugin_bar.shortcuts.open)),
@@ -554,6 +554,11 @@ impl Editor {
                 }
             }
             "studio_settings" => self.ui.studio_settings.open = true,
+            "nyxstudio_preferences" => self.ui.nyxstudio.open(crate::nyxstudio_ui::Page::Preferences),
+            "nyxstudio_tour" => self.ui.nyxstudio.open(crate::nyxstudio_ui::Page::Tour),
+            "nyxstudio_whats_new" => self.ui.nyxstudio.open(crate::nyxstudio_ui::Page::WhatIsNew),
+            "nyxstudio_shortcuts" => self.ui.nyxstudio.open(crate::nyxstudio_ui::Page::Shortcuts),
+            "nyxstudio_gestures" => self.ui.nyxstudio.open(crate::nyxstudio_ui::Page::Gestures),
             "customize_shortcuts" => self.plugin_bar.shortcuts.open = true,
             // Harness: open on a page ("studio_settings:Physics"), or filling
             // the window like the Vinegar captures ("studio_settings_fill:…").
@@ -1164,6 +1169,13 @@ impl Editor {
         }
         crate::studio_settings::tick();
         rustudio_core::rustudio_settings::tick();
+    }
+
+    /// Nyxstudio's touch-friendly preferences, diagnostics and onboarding.
+    pub fn nyxstudio_ui(&mut self, ctx: &egui::Context) {
+        let assets_busy = self.game.assets.busy();
+        let asset_queue = rustudio_core::assets::content_queue_size();
+        self.ui.nyxstudio.ui(ctx, self.fps, self.last_work_ms, assets_busy, asset_queue);
     }
 
     /// Help > Send Debug Report… modal and Desktop unseen-crash notice banner.

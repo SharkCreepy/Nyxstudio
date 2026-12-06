@@ -109,6 +109,7 @@ pub mod terrain_brush;
 pub mod terrain_gen;
 pub mod studio_ui;
 pub mod studio_actions;
+pub mod nyxstudio_ui;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod studio_hooks;
 pub mod studio_ribbon;
