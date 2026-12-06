@@ -116,6 +116,8 @@ pub struct UiState {
     pub debug_report: crate::debug_report::DebugReportDialog,
     /// File > Studio Settings (src/studio_settings.rs).
     pub studio_settings: crate::studio_settings::Dialog,
+    /// Nyxstudio Preferences, onboarding and help guides.
+    pub nyxstudio: crate::nyxstudio_ui::State,
     /// File > Customize Shortcuts (src/shortcuts.rs).
     pub shortcuts: crate::shortcuts::ShortcutBindings,
     pub insert_popup: Option<InsertPopup>,
@@ -144,6 +146,7 @@ impl Default for UiState {
             about: false,
             debug_report: Default::default(),
             studio_settings: Default::default(),
+            nyxstudio: Default::default(),
             shortcuts: Default::default(),
             insert_popup: None,
             recent: load_recent(),
@@ -230,6 +233,7 @@ pub const FILE: &[M] = &[
     I("Open Configs", "", "open_configs"),
     S,
     I("Studio Settings", "", "studio_settings"),
+    I("Nyxstudio Preferences", "", "nyxstudio_preferences"),
     I("Beta Features", "", "beta_features"),
     I("Customize Shortcuts", "", "customize_shortcuts"),
     S,
@@ -409,6 +413,10 @@ pub const HELP: &[M] = &[
     I("Developer Forum", "", "developer_forum"),
     S,
     I("Start Studio Tour", "", "studio_tour"),
+    I("Nyxstudio Tour", "", "nyxstudio_tour"),
+    I("What’s New", "", "nyxstudio_whats_new"),
+    I("Keyboard Shortcuts", "", "nyxstudio_shortcuts"),
+    I("Android Gestures", "", "nyxstudio_gestures"),
     S,
     I("Send Debug Report…", "", "debug_report"),
     I("Debug Logging", "", "debug_logging"),
